@@ -1,0 +1,297 @@
+#include<iostream>
+#include<fstream>
+#include<string>
+#include<ctime>
+using namespace std;
+int loadQuestions(string mcqs, string arr[], int& count)
+{
+    ifstream file(mcqs);
+    if (!file)
+    {
+        cout << mcqs << " file not opening!" << endl;
+        ofstream temp(mcqs);
+        temp.close();
+        return 0;
+    }
+    count = 0;
+    while (true)
+    {
+        string q, a, b, c, d;
+        char correct;
+        if (!getline(file, q)) break;
+        if (q == "")
+            break;
+        getline(file, a);
+        getline(file, b);
+        getline(file, c);
+        getline(file, d);
+        file >> correct;
+        file.ignore();
+        int base = count*6;
+        arr[base] = q;
+        arr[base + 1] = a;
+        arr[base + 2] = b;
+        arr[base + 3] = c;
+        arr[base + 4] = d;
+        arr[base + 5] = string(1, correct);  // store char as string
+        if (count >= 150) break;
+        count++;
+    }
+    file.close();
+    return count;
+}
+
+void startQuiz()
+{
+    string playerName;
+    cout << "Enter your name: ";
+    cin >> playerName;
+
+    int catagory, total = 0, tq = 0, level,arr[45],startIndex = 0, endIndex = 14;;
+    string all[300];
+    cout << "select the catagory: " << endl << "\t1.Science" << endl << "\t2.sports" << endl << "\t3.IQ" << endl << "\t4.history" << endl << "\t5.computer" << endl;
+    cin >> catagory;
+    cout << "choose level " << endl << "\t1.Easy\n\t2.Medium\n\t3.Hard\n";
+    cin >> level;
+    if (catagory == 1)
+    {
+        if (level == 1)
+        {
+            cout << "EASY LEVEL MCQs\n";
+            for(int mcount=0;mcount<15;mcount++)
+            arr[mcount]=loadQuestions("science.txt", all, total);
+        }
+        else if (level == 2) {
+            cout << "MEDIUM LEVEL MCQs\n";
+            for (int mcount = 15; mcount < 30; mcount++)
+                arr[mcount] = loadQuestions("science.txt", all, total);
+        }
+        else if (level == 3)
+        {
+            cout << "HARD LEVEL MCQs\n";
+            for (int mcount = 30; mcount < 45; mcount++)
+                arr[mcount] = loadQuestions("science.txt", all, total);
+        }
+    }
+    else if (catagory == 2) {
+        if (level == 1)
+        {
+            cout << "EASY LEVEL MCQs\n";
+            for (int mcount = 0; mcount < 15; mcount++)
+                arr[mcount] = loadQuestions("sports.txt", all, total);
+        }
+        else if (level == 2) {
+            cout << "MEDIUM LEVEL MCQs\n";
+            for (int mcount = 15; mcount < 30; mcount++)
+                arr[mcount] = loadQuestions("sports.txt", all, total);
+        }
+        else if (level == 3)
+        {
+            cout << "HARD LEVEL MCQs\n";
+            for (int mcount = 30; mcount < 45; mcount++)
+                arr[mcount] = loadQuestions("sports.txt", all, total);
+        }
+    }
+    else if (catagory == 3) {
+        if (level == 1)
+        {
+            cout << "EASY LEVEL MCQs\n";
+            for (int mcount = 0; mcount < 15; mcount++)
+                arr[mcount] = loadQuestions("IQ.txt", all, total);
+        }
+        else if (level == 2) {
+            cout << "MEDIUM LEVEL MCQs\n";
+            for (int mcount = 15; mcount < 30; mcount++)
+                arr[mcount] = loadQuestions("IQ.txt", all, total);
+        }
+        else if (level == 3)
+        {
+            cout << "HARD LEVEL MCQs\n";
+            for (int mcount = 30; mcount < 45; mcount++)
+                arr[mcount] = loadQuestions("IQ.txt", all, total);
+        }
+    }
+    else if (catagory == 4) {
+        if (level == 1)
+        {
+            cout << "EASY LEVEL MCQs\n";
+            for (int mcount = 0; mcount < 15; mcount++)
+                arr[mcount] = loadQuestions("history.txt", all, total);
+        }
+        else if (level == 2) {
+            cout << "MEDIUM LEVEL MCQs\n";
+            for (int mcount = 15; mcount < 30; mcount++)
+                arr[mcount] = loadQuestions("history.txt", all, total);
+        }
+        else if (level == 3)
+        {
+            cout << "HARD LEVEL MCQs\n";
+            for (int mcount = 30; mcount < 45; mcount++)
+                arr[mcount] = loadQuestions("history.txt", all, total);
+        }
+    }
+    else if (catagory == 5) {
+        if (level == 1)
+        {
+            cout << "EASY LEVEL MCQs\n";
+            for (int mcount = 0; mcount < 15; mcount++)
+                arr[mcount] = loadQuestions("computer.txt", all, total);
+        }
+        else if (level == 2) {
+            cout << "MEDIUM LEVEL MCQs\n";
+            for (int mcount = 15; mcount < 30; mcount++)
+                arr[mcount] = loadQuestions("computer.txt", all, total);
+        }
+        else if (level == 3)
+        {
+            cout << "HARD LEVEL MCQs\n";
+            for (int mcount = 30; mcount < 45; mcount++)
+                arr[mcount] = loadQuestions("computer.txt", all, total);
+        }
+    }
+    else {
+        cout << "Invalid category selected." << endl;
+        return;
+    }
+    if (total == 0)
+    {
+        cout << "No questions available in the selected category!" << endl;
+        return;
+    }
+    int score = 0;
+    cout << "\nQUIZ START\n";
+    int used[150] = { 0 };
+    for (int i = 0; i < 10; i++)
+    {
+        int q, base;
+        do {
+            q = startIndex + (rand() % (endIndex - startIndex + 1));  //verify that no 2 questions repeat
+            base = q * 6;
+        } while (used[q] == 1);
+
+        used[q] = 1;
+
+        cout << "\nQ" << i + 1 << ": " << all[base] << endl;
+        cout << "A. " << all[base + 1] << endl;
+        cout << "B. " << all[base + 2] << endl;
+        cout << "C. " << all[base + 3] << endl;
+        cout << "D. " << all[base + 4] << endl;
+        cout << "Your answer: ";
+        char ans;
+        cin >> ans;
+        if (toupper(ans) == toupper(all[base + 5][0]))
+        {
+            cout << "Correct!\n";
+            score++;
+        }
+        else
+        {
+            cout << "Wrong! Correct answer is: " << all[base + 5] << endl;
+            if (level == 1)
+                score = score - 2;
+            else if (level == 2)
+                score = score - 3;
+            else if (level == 3)
+                score = score - 5;
+        }
+        tq++;
+    }
+    cout << "\nQUIZ END\n";
+    cout << "Your Score: " << score << "/" << tq << "\n";
+    ofstream hs("highscore.txt", ios::app);
+    hs << score << endl;
+    hs.close();
+    ofstream lb("leaderboard.txt", ios::app);
+    lb << playerName << " " << score << endl;
+    lb.close();
+    cout << "Score saved!\n";
+
+}
+
+void viewHighScore()
+{
+    ifstream hsfile("highscore.txt");
+    if (!hsfile)
+    {
+        cout << "No high score file found!\n";
+        return;
+    }
+    int score, highest = 0;
+    while (hsfile >> score)
+    {
+        if (score > highest)
+            highest = score;
+    }
+    cout << "Highest Score: " << highest << endl;
+    hsfile.close();
+}
+
+void viewLeaderboard()
+{
+    ifstream LB("leaderboard.txt");
+    if (!LB)
+    {
+        cout << "Leaderboard file not found!\n";
+        return;
+    }
+    string names[200];
+    int scores[200];
+    int count = 0;
+    // Read name and score from file
+    while (LB >> names[count] >> scores[count])
+        count++;
+    // Sort by score (descending)
+    for (int i = 0; i < count; i++)
+    {
+        for (int j = i + 1; j < count; j++)
+        {
+            if (scores[j] > scores[i])
+            {
+                int tempScore = scores[i]; // swap score
+                scores[i] = scores[j];
+                scores[j] = tempScore;
+                string tempName = names[i]; //swap name
+                names[i] = names[j];
+                names[j] = tempName;
+            }
+        }
+    }
+    cout << "\n========== LEADERBOARD ==========\n";
+    cout << "Top 5 Players:\n\n";
+    int limit = (count < 5) ? count : 5;
+    for (int i = 0; i < limit; i++)
+        cout << i + 1 << ". " << names[i] << " - " << scores[i] << endl;
+    cout << "=================================\n";
+}
+
+int main()
+{
+    int choice;
+    srand(time(0));
+    do
+    {
+        cout << "Main Menu: " << endl << "\t1. Start Quiz" << endl << "\t2. View High Score" << endl << "\t3. Exit Game" << endl;
+        cout << "Select option from the main menu!" << endl;
+        cin >> choice;
+        cin.ignore();
+        {
+            if (choice == 1)
+            {
+                startQuiz();
+            }
+            else if (choice == 2)
+            {
+                viewHighScore();
+            }
+            else if (choice == 3)
+            {
+                cout << "exit game" << endl;
+            }
+            else
+            {
+                cout << "Invalid choice. Please select 1, 2, or 3." << endl;
+            }
+        }
+    } while (choice != 3);
+    viewLeaderboard();
+}
