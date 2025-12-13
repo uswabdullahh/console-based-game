@@ -5,10 +5,13 @@
 #include <chrono>
 #include <thread>
 #include <cstdlib>
+
 using namespace std;
+
 void clearScreen() {
     system("cls");
 }
+
 int loadQuestions(string mcqs, string arr[], int& count)
 {
     ifstream file(mcqs);
@@ -59,17 +62,16 @@ void startQuiz()
     string all[300];
     string fileName;
     
-    cout << "select the catagory: " << endl << "\t1.Science" << endl << "\t2.sports" << endl << "\t3.IQ" << endl << "\t4.history" << endl << "\t5.computer" << endl;
+    cout << "Select the catagory: " << endl << "\t1.Science" << endl << "\t2.sports" << endl << "\t3.IQ" << endl << "\t4.history" << endl << "\t5.computer" << endl;
     cin >> catagory;
     
     clearScreen(); 
 
-    cout << "choose level " << endl << "\t1.Easy\n\t2.Medium\n\t3.Hard\n";
+    cout << "Choose level " << endl << "\t1.Easy\n\t2.Medium\n\t3.Hard\n";
     cin >> level;
     
     clearScreen(); 
 
-    // Determine file and range, and load questions once
     if (catagory == 1) fileName = "science.txt";
     else if (catagory == 2) fileName = "sports.txt";
     else if (catagory == 3) fileName = "IQ.txt";
@@ -106,13 +108,7 @@ void startQuiz()
     }
     int score = 0;
     cout << "\nQUIZ START\n";
-    
-    // Pause briefly so the user can see the "QUIZ START" before the first clear
-    cout << "Press Enter to begin...";
     cin.ignore();
-    clearScreen();
-
-
     int used[150] = { 0 };
     for (int i = 0; i < 10; i++)
     {
@@ -152,21 +148,19 @@ void startQuiz()
         
         tq++;
         
-        // --- Clear the screen after the answer feedback (if it's not the last question) ---
         if (i < 9) {
             cout << "\nPress Enter for the next question...";
-            cin.ignore(); // Consume the previous newline leftover from cin >> ans
-            cin.ignore(); // Wait for the user to press Enter
+            cin.ignore(); 
+            cin.ignore();
             clearScreen();
         } else {
-            // Wait after the last question feedback
             cout << "\nPress Enter to view your results...";
             cin.ignore();
             cin.ignore();
         }
     }
     
-    clearScreen(); // Final clear before showing results
+    clearScreen();
 
     cout << "\nQUIZ END\n";
     cout << "Your Score: " << score << "/" << tq << "\n";
