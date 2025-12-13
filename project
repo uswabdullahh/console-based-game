@@ -5,16 +5,20 @@
 #include <chrono>
 #include <thread>
 using namespace std;
-void countdown(int s) {
-    cout << "Starting countdown for " << s << " seconds." << endl;
-    while (s > 0) {
+void countdown(int s)
+{
+    timeUp = false;
+    while (s > 0)
+    {
         cout << "\rTime Remaining: " << s << " ";
-        cout.flush(); 
+        cout.flush();
         this_thread::sleep_for(chrono::seconds(1));
         s--;
     }
-    cout << "\rTime's Up!                           " << endl;
+    timeUp = true;
+    cout << "\nTime's Up!\n";
 }
+
 int loadQuestions(string mcqs, string arr[], int& count)
 {
     ifstream file(mcqs);
@@ -188,10 +192,19 @@ void startQuiz()
         cout << "B. " << all[base + 2] << endl;
         cout << "C. " << all[base + 3] << endl;
         cout << "D. " << all[base + 4] << endl;
-        cout << "Your answer: ";
-        char ans;
+        char ans = '\0';
+thread timer(countdown, 10);
+cout << "Your answer: ";
+while (!timeUp)
+{
+    if (cin.rdbuf()->in_avail() > 0)
+    {
         cin >> ans;
-        if (toupper(ans) == toupper(all[base + 5][0]))
+        break;
+    }
+}
+timer.join();
+       if (!timeUp && toupper(ans) == toupper(all[base + 5][0]))
         {
             cout << "Correct!\n";
             score++;
@@ -207,7 +220,6 @@ void startQuiz()
                 score = score - 5;
         }
         tq++;
-countdown(10);
     }
     cout << "\nQUIZ END\n";
     cout << "Your Score: " << score << "/" << tq << "\n";
