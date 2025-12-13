@@ -5,8 +5,25 @@
 #include <chrono>
 #include <thread>
 #include <cstdlib>
-
+bool timeUp = false;
+bool answered = false;
 using namespace std;
+void countdown(int s)
+{
+    timeUp = false;
+    while (s > 0 && !answered)
+    {
+        cout << "\rTime Remaining: " << s << "   ";
+        cout.flush();
+        this_thread::sleep_for(chrono::seconds(1));
+        s--;
+    }
+    if (!answered)
+    {
+        timeUp = true;
+        cout << "\rTime's Up!            \n";
+    }
+}
 
 void clearScreen() {
     system("cls");
@@ -36,7 +53,7 @@ int loadQuestions(string mcqs, string arr[], int& count)
         getline(file, d);
         file >> correct;
         file.ignore();
-        int base = count*6;
+        int base = count * 6;
         arr[base] = q;
         arr[base + 1] = a;
         arr[base + 2] = b;
@@ -55,22 +72,25 @@ void startQuiz()
     string playerName;
     cout << "Enter your name: ";
     cin >> playerName;
-    
-    clearScreen(); 
 
-    int catagory, total = 0, tq = 0, level, startIndex = 0, endIndex = 0;
+    clearScreen();
+
+    int catagory, total = 0, tq = 0, level, startIndex = 0, endIndex = 0,streak=0;
     string all[300];
     string fileName;
-    
-    cout << "Select the catagory: " << endl << "\t1.Science" << endl << "\t2.sports" << endl << "\t3.IQ" << endl << "\t4.history" << endl << "\t5.computer" << endl;
+    cout << "=================================\n";
+    cout << "       Select the catagory: " << endl;
+    cout << "=================================\n";
+    cout << "\t1.Science" << endl << "\t2.sports" << endl << "\t3.IQ" << endl << "\t4.history" << endl << "\t5.computer" << endl;
     cin >> catagory;
-    
-    clearScreen(); 
 
-    cout << "Choose level " << endl << "\t1.Easy\n\t2.Medium\n\t3.Hard\n";
+    clearScreen();
+    cout << "=================================\n";
+    cout << "          Choose level " << endl;
+    cout << "=================================\n";
+    cout << "\t1.Easy\n\t2.Medium\n\t3.Hard\n";
     cin >> level;
-    
-    clearScreen(); 
+    clearScreen();
 
     if (catagory == 1) fileName = "science.txt";
     else if (catagory == 2) fileName = "sports.txt";
@@ -81,25 +101,33 @@ void startQuiz()
         cout << "Invalid category selected." << endl;
         return;
     }
-    
     if (level == 1) {
-        cout << "EASY LEVEL MCQs\n";
+        cout << "=================================\n";
+        cout << "       EASY LEVEL MCQs\n";
+        cout << "=================================\n";
         startIndex = 0;
         endIndex = 14;
-    } else if (level == 2) {
-        cout << "MEDIUM LEVEL MCQs\n";
+    }
+    else if (level == 2) {
+        cout << "=================================\n";
+        cout << "       MEDIUM LEVEL MCQs\n";
+        cout << "=================================\n";
         startIndex = 15;
         endIndex = 29;
-    } else if (level == 3) {
-        cout << "HARD LEVEL MCQs\n";
+    }
+    else if (level == 3) {
+        cout << "=================================\n";
+        cout << "      HARD LEVEL MCQs\n";
+        cout << "=================================\n";
         startIndex = 30;
         endIndex = 44;
-    } else {
+    }
+    else {
         cout << "Invalid level selected." << endl;
         return;
     }
 
-    loadQuestions(fileName, all, total); 
+    loadQuestions(fileName, all, total);
 
     if (total == 0)
     {
@@ -107,7 +135,9 @@ void startQuiz()
         return;
     }
     int score = 0;
+    cout << "=================================\n";
     cout << "\nQUIZ START\n";
+    cout << "=================================\n";
     cin.ignore();
     int used[150] = { 0 };
     for (int i = 0; i < 10; i++)
@@ -125,19 +155,39 @@ void startQuiz()
         cout << "B. " << all[base + 2] << endl;
         cout << "C. " << all[base + 3] << endl;
         cout << "D. " << all[base + 4] << endl;
+        char ans = '\0';
         cout << "Your answer: ";
-        char ans;
+        cout.flush();
+        answered = false;
+        thread timer(countdown, 10);
         cin >> ans;
+        answered = true;
+        timer.join();
 
-        // Display outcome and wait for user input before clearing
-        if (toupper(ans) == toupper(all[base + 5][0]))
+        if (!timeUp && toupper(ans) == toupper(all[base + 5][0]))
         {
-            cout << "Correct!\n";
+            cout << "=================================\n";
+            cout << "          Correct!\n";
+            cout << "=================================\n";
             score++;
+            streak++;
+            if (streak == 3)
+            {
+                score += 5;
+                cout << "Bonus +5 for 3 correct answers!\n";
+            }
+            else if (streak == 5)
+            {
+                score += 15;
+                cout << "Bonus +15 for 5 correct answers!\n";
+            }
         }
         else
         {
+            streak = 0;
+            cout << "=================================\n";
             cout << "Wrong! Correct answer is: " << all[base + 5] << endl;
+            cout << "=================================\n";
             if (level == 1)
                 score = score - 2;
             else if (level == 2)
@@ -145,25 +195,27 @@ void startQuiz()
             else if (level == 3)
                 score = score - 5;
         }
-        
+
         tq++;
-        
         if (i < 9) {
             cout << "\nPress Enter for the next question...";
-            cin.ignore(); 
+            cin.ignore();
             cin.ignore();
             clearScreen();
-        } else {
+        }
+        else {
             cout << "\nPress Enter to view your results...";
             cin.ignore();
             cin.ignore();
         }
     }
-    
-    clearScreen();
 
+    clearScreen();
+    cout << "=================================\n";
     cout << "\nQUIZ END\n";
+    cout << "=================================\n";
     cout << "Your Score: " << score << "/" << tq << "\n";
+    cout << "=================================\n";
     ofstream hs("highscore.txt", ios::app);
     hs << score << endl;
     hs.close();
@@ -234,8 +286,11 @@ int main()
     do
     {
         clearScreen();
-
-        cout << "Main Menu: " << endl << "\t1. Start Quiz" << endl << "\t2. View High Score" << endl << "\t3. Exit Game" << endl;
+        cout << "=================================\n";
+        cout << "         Main Menu: " << endl;
+        cout << "=================================\n";
+        cout<< "\t1. Start Quiz" << endl << "\t2. View High Score" << endl << "\t3. Exit Game" << endl;
+        cout << "=================================\n";
         cout << "Select option from the main menu!" << endl;
         cin >> choice;
         cin.ignore();
@@ -248,7 +303,7 @@ int main()
             {
                 viewHighScore();
                 cout << "\nPress Enter to return to the Main Menu...";
-                cin.ignore(); 
+                cin.ignore();
             }
             else if (choice == 3)
             {
@@ -258,11 +313,10 @@ int main()
             {
                 cout << "Invalid choice. Please select 1, 2, or 3." << endl;
                 cout << "\nPress Enter to continue...";
-                cin.ignore(); 
+                cin.ignore();
             }
         }
     } while (choice != 3);
-    
-    clearScreen(); 
+    clearScreen();
     viewLeaderboard();
 }
