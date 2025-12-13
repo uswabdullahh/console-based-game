@@ -2,7 +2,19 @@
 #include<fstream>
 #include<string>
 #include<ctime>
+#include <chrono>
+#include <thread>
 using namespace std;
+void countdown(int s) {
+    cout << "Starting countdown for " << s << " seconds." << endl;
+    while (s > 0) {
+        cout << "\rTime Remaining: " << s << " ";
+        cout.flush(); 
+        this_thread::sleep_for(chrono::seconds(1));
+        s--;
+    }
+    cout << "\rTime's Up!                           " << endl;
+}
 int loadQuestions(string mcqs, string arr[], int& count)
 {
     ifstream file(mcqs);
