@@ -207,6 +207,7 @@ void startQuiz()
                 score = score - 5;
         }
         tq++;
+countdown(10);
     }
     cout << "\nQUIZ END\n";
     cout << "Your Score: " << score << "/" << tq << "\n";
